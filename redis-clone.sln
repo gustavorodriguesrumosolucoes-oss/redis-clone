@@ -1,0 +1,33 @@
+﻿Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "redis-clone.Tests", "redis-clone.Tests\redis-clone.Tests.csproj", "{A1B2C3D4-E5F6-4789-0123-456789ABCDEF}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "redis-clone", "redis-clone\redis-clone.csproj", "{FAC37615-7C9C-4C11-B98F-9C88DC6A5E13}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "redis-clone.WebApi", "redis-clone.WebApi\redis-clone.WebApi.csproj", "{B2C3D4E5-F6A7-4890-1234-567890ABCDEF}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "redis-clone.WebApi.Tests", "redis-clone.WebApi.Tests\redis-clone.WebApi.Tests.csproj", "{C3D4E5F6-A7B8-4901-2345-678901BCDEFG}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A1B2C3D4-E5F6-4789-0123-456789ABCDEF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1B2C3D4-E5F6-4789-0123-456789ABCDEF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1B2C3D4-E5F6-4789-0123-456789ABCDEF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1B2C3D4-E5F6-4789-0123-456789ABCDEF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FAC37615-7C9C-4C11-B98F-9C88DC6A5E13}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FAC37615-7C9C-4C11-B98F-9C88DC6A5E13}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FAC37615-7C9C-4C11-B98F-9C88DC6A5E13}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FAC37615-7C9C-4C11-B98F-9C88DC6A5E13}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B2C3D4E5-F6A7-4890-1234-567890ABCDEF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B2C3D4E5-F6A7-4890-1234-567890ABCDEF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B2C3D4E5-F6A7-4890-1234-567890ABCDEF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B2C3D4E5-F6A7-4890-1234-567890ABCDEF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C3D4E5F6-A7B8-4901-2345-678901BCDEFG}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C3D4E5F6-A7B8-4901-2345-678901BCDEFG}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C3D4E5F6-A7B8-4901-2345-678901BCDEFG}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C3D4E5F6-A7B8-4901-2345-678901BCDEFG}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

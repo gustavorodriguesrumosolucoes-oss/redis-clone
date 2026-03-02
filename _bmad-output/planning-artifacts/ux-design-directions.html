@@ -1,0 +1,945 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>redis-clone UX Design Directions</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f3f4f6;
+            color: #1f2937;
+            line-height: 1.6;
+        }
+
+        .header {
+            background: white;
+            padding: 24px;
+            border-bottom: 1px solid #e5e7eb;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            color: #000;
+        }
+
+        .header p {
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .controls {
+            background: white;
+            padding: 16px 24px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: 1px solid #d1d5db;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 150ms ease;
+        }
+
+        .btn:hover {
+            background: #f3f4f6;
+            border-color: #9ca3af;
+        }
+
+        .btn.active {
+            background: #2563eb;
+            color: white;
+            border-color: #2563eb;
+        }
+
+        .container {
+            max-width: 1920px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .direction {
+            display: none;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            margin-bottom: 24px;
+        }
+
+        .direction.active {
+            display: block;
+        }
+
+        .direction-header {
+            background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+            color: white;
+            padding: 24px;
+            border-bottom: 4px solid #1e40af;
+        }
+
+        .direction-header h2 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .direction-header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .direction-content {
+            padding: 24px;
+            background: white;
+        }
+
+        .mockup {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 24px;
+            min-height: 600px;
+            position: relative;
+            font-size: 14px;
+        }
+
+        .layout-horizontal {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 16px;
+            height: 100%;
+        }
+
+        .sidebar {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .nav-item {
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 150ms;
+            background: #f3f4f6;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:first-child {
+            background: #dbeafe;
+            border-left-color: #2563eb;
+            color: #1e40af;
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .section {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .section-title {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 12px;
+            color: #1f2937;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .input-field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .input-field label {
+            font-size: 12px;
+            font-weight: 500;
+            color: #6b7280;
+        }
+
+        .input-field input {
+            padding: 8px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 13px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 6px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 150ms;
+            font-size: 13px;
+        }
+
+        .action-btn:hover {
+            background: #1e40af;
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .metric-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2563eb;
+            margin: 4px 0;
+        }
+
+        .metric-label {
+            font-size: 11px;
+            color: #6b7280;
+            text-transform: uppercase;
+        }
+
+        .gauge-visual {
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+
+        .gauge-fill-good {
+            height: 100%;
+            width: 60%;
+            background: #10b981;
+        }
+
+        .gauge-fill-warning {
+            height: 100%;
+            width: 85%;
+            background: #f59e0b;
+        }
+
+        .log-entry {
+            padding: 8px;
+            background: #f9fafb;
+            border-left: 3px solid #2563eb;
+            margin-bottom: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: #1f2937;
+            border-radius: 3px;
+        }
+
+        .log-time {
+            color: #6b7280;
+        }
+
+        .log-success {
+            color: #10b981;
+        }
+
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 24px;
+        }
+
+        .comparison-item {
+            background: #f9fafb;
+            padding: 16px;
+            border-radius: 8px;
+            border-left: 4px solid #2563eb;
+        }
+
+        .comparison-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .comparison-text {
+            font-size: 13px;
+            color: #6b7280;
+            line-height: 1.5;
+        }
+
+        .pros {
+            border-left-color: #10b981;
+        }
+
+        .cons {
+            border-left-color: #ef4444;
+        }
+
+        .feature-list {
+            list-style: none;
+            font-size: 13px;
+        }
+
+        .feature-list li {
+            padding: 6px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .feature-list li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #10b981;
+            font-weight: bold;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 24px;
+            color: #6b7280;
+            font-size: 13px;
+        }
+
+        @media (max-width: 1024px) {
+            .layout-horizontal {
+                grid-template-columns: 1fr;
+            }
+
+            .metric-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .comparison {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎨 redis-clone UX Design Directions</h1>
+        <p>Explore different visual approaches for the redis-clone learning tool</p>
+    </div>
+
+    <div class="controls">
+        <button class="btn active" onclick="showDirection(1)">Direction 1: Clean & Minimal</button>
+        <button class="btn" onclick="showDirection(2)">Direction 2: Dense & Informative</button>
+        <button class="btn" onclick="showDirection(3)">Direction 3: Dark Mode</button>
+        <button class="btn" onclick="showDirection(4)">Direction 4: Card-Based</button>
+        <button class="btn" onclick="showDirection(5)">Direction 5: Tab Navigation</button>
+        <button class="btn" onclick="showDirection(6)">Direction 6: Full-Width</button>
+    </div>
+
+    <div class="container">
+        <!-- Direction 1: Clean & Minimal -->
+        <div class="direction active" id="direction-1">
+            <div class="direction-header">
+                <h2>Direction 1: Clean & Minimal (Recommended)</h2>
+                <p>Notion-inspired calm aesthetic with generous whitespace and clear hierarchy</p>
+            </div>
+            <div class="direction-content">
+                <div class="mockup">
+                    <div class="layout-horizontal">
+                        <div class="sidebar">
+                            <div class="section-title">Navigation</div>
+                            <div class="nav-item">Operations</div>
+                            <div class="nav-item">Data</div>
+                            <div class="nav-item">Metrics</div>
+                            <div class="nav-item">Logs</div>
+                        </div>
+                        <div class="main-content">
+                            <div class="section">
+                                <div class="section-title">Quick Operation</div>
+                                <div class="input-group">
+                                    <div class="input-field">
+                                        <label>Key</label>
+                                        <input type="text" placeholder="mykey" value="mykey">
+                                    </div>
+                                    <div class="input-field">
+                                        <label>Value</label>
+                                        <input type="text" placeholder="hello" value="hello">
+                                    </div>
+                                </div>
+                                <div class="input-field" style="margin-bottom: 12px;">
+                                    <label>TTL (seconds)</label>
+                                    <input type="text" placeholder="300" value="300">
+                                </div>
+                                <div class="button-group">
+                                    <button class="action-btn">SET</button>
+                                    <button class="action-btn" style="background: #6b7280;">GET</button>
+                                    <button class="action-btn" style="background: #ef4444;">DEL</button>
+                                </div>
+                            </div>
+
+                            <div class="section">
+                                <div class="section-title">Metrics Dashboard</div>
+                                <div class="metric-grid">
+                                    <div class="metric-card">
+                                        <div class="metric-label">Memory</div>
+                                        <div class="metric-value">245 MB</div>
+                                        <div class="gauge-visual"><div class="gauge-fill-good"></div></div>
+                                        <div style="font-size: 11px; color: #6b7280;">/ 500 MB</div>
+                                    </div>
+                                    <div class="metric-card">
+                                        <div class="metric-label">Ops/Sec</div>
+                                        <div class="metric-value">850</div>
+                                        <div style="font-size: 11px; color: #6b7280; margin-top: 8px;">↗ trend</div>
+                                    </div>
+                                    <div class="metric-card">
+                                        <div class="metric-label">Hit Rate</div>
+                                        <div class="metric-value">87%</div>
+                                        <div style="font-size: 11px; color: #6b7280; margin-top: 8px;">↗ trend</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="section">
+                                <div class="section-title">Operation Log</div>
+                                <div class="log-entry">
+                                    <span class="log-time">14:23:45</span> SET mykey "hello" → <span class="log-success">OK</span> (0.5ms)
+                                </div>
+                                <div class="log-entry">
+                                    <span class="log-time">14:23:46</span> GET expired_key → NOT FOUND (0.2ms)
+                                </div>
+                                <div class="log-entry">
+                                    <span class="log-time">14:23:47</span> GET mykey → "hello" <span class="log-success">hit</span> (0.3ms)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="comparison">
+                    <div class="comparison-item pros">
+                        <div class="comparison-title">✓ Strengths</div>
+                        <ul class="feature-list">
+                            <li>Calm, approachable aesthetic</li>
+                            <li>Maximum readability</li>
+                            <li>Educational focus clear</li>
+                            <li>Aligns with Notion aesthetic</li>
+                            <li>Clear visual hierarchy</li>
+                        </ul>
+                    </div>
+                    <div class="comparison-item cons">
+                        <div class="comparison-title">Considerations</div>
+                        <ul class="feature-list">
+                            <li>Less information density</li>
+                            <li>May require scrolling</li>
+                            <li>Sidebar uses space</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Direction 2: Dense & Informative -->
+        <div class="direction" id="direction-2">
+            <div class="direction-header">
+                <h2>Direction 2: Dense & Informative</h2>
+                <p>Maximize information density while maintaining clarity—ideal for power users</p>
+            </div>
+            <div class="direction-content">
+                <div class="mockup">
+                    <div class="layout-horizontal">
+                        <div class="sidebar">
+                            <div class="section-title">Navigation</div>
+                            <div class="nav-item">Operations</div>
+                            <div class="nav-item">Data</div>
+                            <div class="nav-item">Metrics</div>
+                            <div class="nav-item">Logs</div>
+                        </div>
+                        <div class="main-content" style="gap: 8px;">
+                            <div class="section" style="padding: 12px;">
+                                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 80px; gap: 8px; margin-bottom: 12px;">
+                                    <input type="text" placeholder="Key" value="mykey" style="padding: 6px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 12px;">
+                                    <input type="text" placeholder="Value" value="hello" style="padding: 6px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 12px;">
+                                    <input type="text" placeholder="TTL" value="300" style="padding: 6px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 12px;">
+                                    <button class="action-btn" style="padding: 6px; font-size: 12px;">SET</button>
+                                </div>
+                                <div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px;">
+                                    <button class="action-btn" style="padding: 6px; font-size: 11px; background: #6b7280;">GET</button>
+                                    <button class="action-btn" style="padding: 6px; font-size: 11px; background: #f59e0b;">EXPIRE</button>
+                                    <button class="action-btn" style="padding: 6px; font-size: 11px; background: #ef4444;">DEL</button>
+                                    <button class="action-btn" style="padding: 6px; font-size: 11px; background: #8b5cf6;">TTL</button>
+                                    <button class="action-btn" style="padding: 6px; font-size: 11px; background: #10b981;">MGET</button>
+                                    <button class="action-btn" style="padding: 6px; font-size: 11px; background: #6b7280;">CLEAR</button>
+                                </div>
+                            </div>
+
+                            <div class="section" style="padding: 12px;">
+                                <div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px;">
+                                    <div style="text-align: center;">
+                                        <div style="font-size: 11px; color: #6b7280; margin-bottom: 4px;">MEMORY</div>
+                                        <div style="font-size: 18px; font-weight: 600; color: #2563eb;">245</div>
+                                        <div style="font-size: 10px; color: #6b7280;">/ 500 MB</div>
+                                    </div>
+                                    <div style="text-align: center;">
+                                        <div style="font-size: 11px; color: #6b7280; margin-bottom: 4px;">OPS/SEC</div>
+                                        <div style="font-size: 18px; font-weight: 600; color: #10b981;">850</div>
+                                        <div style="font-size: 10px; color: #6b7280;">↗</div>
+                                    </div>
+                                    <div style="text-align: center;">
+                                        <div style="font-size: 11px; color: #6b7280; margin-bottom: 4px;">HIT RATE</div>
+                                        <div style="font-size: 18px; font-weight: 600; color: #10b981;">87%</div>
+                                        <div style="font-size: 10px; color: #6b7280;">↗</div>
+                                    </div>
+                                    <div style="text-align: center;">
+                                        <div style="font-size: 11px; color: #6b7280; margin-bottom: 4px;">LATENCY</div>
+                                        <div style="font-size: 18px; font-weight: 600; color: #2563eb;">0.4</div>
+                                        <div style="font-size: 10px; color: #6b7280;">ms</div>
+                                    </div>
+                                    <div style="text-align: center;">
+                                        <div style="font-size: 11px; color: #6b7280; margin-bottom: 4px;">TOTAL OPS</div>
+                                        <div style="font-size: 18px; font-weight: 600; color: #2563eb;">1043</div>
+                                        <div style="font-size: 10px; color: #6b7280;">keys</div>
+                                    </div>
+                                    <div style="text-align: center;">
+                                        <div style="font-size: 11px; color: #6b7280; margin-bottom: 4px;">STALE</div>
+                                        <div style="font-size: 18px; font-weight: 600; color: #f59e0b;">12</div>
+                                        <div style="font-size: 10px; color: #6b7280;">keys</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="section" style="padding: 12px;">
+                                <div style="font-size: 11px; font-weight: 600; margin-bottom: 8px; color: #1f2937;">LOGS (Latest 5)</div>
+                                <div style="font-family: monospace; font-size: 11px; line-height: 1.4;">
+                                    <div style="color: #6b7280;">14:23:47</div> SET mykey → OK (0.5ms)<br>
+                                    <div style="color: #6b7280;">14:23:46</div> GET expired → NOT FOUND (0.2ms)<br>
+                                    <div style="color: #6b7280;">14:23:45</div> GET mykey → "hello" (0.3ms)<br>
+                                    <div style="color: #6b7280;">14:23:44</div> SET key2 → OK (0.4ms)<br>
+                                    <div style="color: #6b7280;">14:23:43</div> KEYS * → 5 keys (0.6ms)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="comparison">
+                    <div class="comparison-item pros">
+                        <div class="comparison-title">✓ Strengths</div>
+                        <ul class="feature-list">
+                            <li>Maximum information density</li>
+                            <li>All metrics visible at once</li>
+                            <li>More actions available</li>
+                            <li>Efficient for power users</li>
+                        </ul>
+                    </div>
+                    <div class="comparison-item cons">
+                        <div class="comparison-title">Considerations</div>
+                        <ul class="feature-list">
+                            <li>Can feel overwhelming</li>
+                            <li>Less educational focus</li>
+                            <li>Higher cognitive load</li>
+                            <li>Harder for beginners</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Direction 3: Dark Mode -->
+        <div class="direction" id="direction-3">
+            <div class="direction-header">
+                <h2>Direction 3: Dark Mode</h2>
+                <p>Modern dark aesthetic for low-light environments and developer preferences</p>
+            </div>
+            <div class="direction-content">
+                <div class="mockup" style="background: #1f2937; color: #f3f4f6;">
+                    <div class="layout-horizontal">
+                        <div class="sidebar" style="background: #111827; border-color: #374151;">
+                            <div class="section-title" style="color: #d1d5db;">Navigation</div>
+                            <div class="nav-item" style="background: #374151; color: #f3f4f6;">Operations</div>
+                            <div class="nav-item" style="background: transparent; color: #9ca3af;">Data</div>
+                            <div class="nav-item" style="background: transparent; color: #9ca3af;">Metrics</div>
+                            <div class="nav-item" style="background: transparent; color: #9ca3af;">Logs</div>
+                        </div>
+                        <div class="main-content">
+                            <div class="section" style="background: #111827; border-color: #374151; color: #f3f4f6;">
+                                <div class="section-title" style="color: #d1d5db;">Quick Operation</div>
+                                <div class="input-group">
+                                    <div class="input-field">
+                                        <label style="color: #9ca3af;">Key</label>
+                                        <input type="text" placeholder="mykey" value="mykey" style="background: #374151; border-color: #4b5563; color: #f3f4f6;">
+                                    </div>
+                                    <div class="input-field">
+                                        <label style="color: #9ca3af;">Value</label>
+                                        <input type="text" placeholder="hello" value="hello" style="background: #374151; border-color: #4b5563; color: #f3f4f6;">
+                                    </div>
+                                </div>
+                                <div class="button-group">
+                                    <button class="action-btn">SET</button>
+                                    <button class="action-btn" style="background: #6366f1;">GET</button>
+                                    <button class="action-btn" style="background: #dc2626;">DEL</button>
+                                </div>
+                            </div>
+
+                            <div class="section" style="background: #111827; border-color: #374151; color: #f3f4f6;">
+                                <div class="section-title" style="color: #d1d5db;">Metrics</div>
+                                <div class="metric-grid">
+                                    <div class="metric-card" style="background: #374151; border-color: #4b5563;">
+                                        <div class="metric-label" style="color: #9ca3af;">Memory</div>
+                                        <div class="metric-value" style="color: #60a5fa;">245 MB</div>
+                                        <div class="gauge-visual" style="background: #4b5563;"><div style="height: 100%; width: 49%; background: #10b981;"></div></div>
+                                    </div>
+                                    <div class="metric-card" style="background: #374151; border-color: #4b5563;">
+                                        <div class="metric-label" style="color: #9ca3af;">Ops/Sec</div>
+                                        <div class="metric-value" style="color: #10b981;">850</div>
+                                    </div>
+                                    <div class="metric-card" style="background: #374151; border-color: #4b5563;">
+                                        <div class="metric-label" style="color: #9ca3af;">Hit Rate</div>
+                                        <div class="metric-value" style="color: #10b981;">87%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="comparison">
+                    <div class="comparison-item pros">
+                        <div class="comparison-title">✓ Strengths</div>
+                        <ul class="feature-list">
+                            <li>Comfortable in low-light environments</li>
+                            <li>Reduces eye strain for long sessions</li>
+                            <li>Modern, trendy aesthetic</li>
+                            <li>Popular with developers</li>
+                        </ul>
+                    </div>
+                    <div class="comparison-item cons">
+                        <div class="comparison-title">Considerations</div>
+                        <ul class="feature-list">
+                            <li>Requires additional color token setup</li>
+                            <li>Some metrics harder to distinguish</li>
+                            <li>Learning focus less obvious</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Direction 4: Card-Based -->
+        <div class="direction" id="direction-4">
+            <div class="direction-header">
+                <h2>Direction 4: Card-Based Dashboard</h2>
+                <p>Modern card-based layout with flexible arrangement for customization</p>
+            </div>
+            <div class="direction-content">
+                <div class="mockup">
+                    <div style="padding: 0;">
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;">
+                            <div class="section" style="grid-column: span 3;">
+                                <div class="section-title">Quick Operation</div>
+                                <div style="display: grid; grid-template-columns: 2fr 2fr 1fr 80px; gap: 8px;">
+                                    <input type="text" placeholder="Key" value="mykey" style="padding: 8px; border: 1px solid #d1d5db; border-radius: 6px;">
+                                    <input type="text" placeholder="Value" value="hello" style="padding: 8px; border: 1px solid #d1d5db; border-radius: 6px;">
+                                    <input type="text" placeholder="TTL" value="300" style="padding: 8px; border: 1px solid #d1d5db; border-radius: 6px;">
+                                    <button class="action-btn">SET</button>
+                                </div>
+                            </div>
+
+                            <div class="section">
+                                <div class="section-title">Memory Usage</div>
+                                <div style="text-align: center; padding: 16px 0;">
+                                    <div style="font-size: 32px; font-weight: 600; color: #2563eb;">245</div>
+                                    <div style="font-size: 12px; color: #6b7280; margin: 8px 0;">MB / 500 MB</div>
+                                    <div class="gauge-visual" style="margin-top: 12px;"><div class="gauge-fill-good"></div></div>
+                                </div>
+                            </div>
+
+                            <div class="section">
+                                <div class="section-title">Throughput</div>
+                                <div style="text-align: center; padding: 16px 0;">
+                                    <div style="font-size: 32px; font-weight: 600; color: #10b981;">850</div>
+                                    <div style="font-size: 12px; color: #6b7280; margin: 8px 0;">ops/sec</div>
+                                    <div style="font-size: 12px; color: #10b981; margin-top: 8px;">↗ trend</div>
+                                </div>
+                            </div>
+
+                            <div class="section">
+                                <div class="section-title">Hit Rate</div>
+                                <div style="text-align: center; padding: 16px 0;">
+                                    <div style="font-size: 32px; font-weight: 600; color: #10b981;">87%</div>
+                                    <div style="font-size: 12px; color: #6b7280; margin: 8px 0;">success</div>
+                                    <div style="font-size: 12px; color: #10b981; margin-top: 8px;">↗ trend</div>
+                                </div>
+                            </div>
+
+                            <div class="section" style="grid-column: span 3;">
+                                <div class="section-title">Recent Operations</div>
+                                <div class="log-entry">
+                                    <span class="log-time">14:23:45</span> SET mykey → <span class="log-success">OK</span>
+                                </div>
+                                <div class="log-entry">
+                                    <span class="log-time">14:23:46</span> GET expired → NOT FOUND
+                                </div>
+                                <div class="log-entry">
+                                    <span class="log-time">14:23:47</span> GET mykey → <span class="log-success">hit</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="comparison">
+                    <div class="comparison-item pros">
+                        <div class="comparison-title">✓ Strengths</div>
+                        <ul class="feature-list">
+                            <li>Flexible, customizable layout</li>
+                            <li>Modern, appealing design</li>
+                            <li>Each card is independent</li>
+                            <li>Easy to rearrange/resize cards</li>
+                        </ul>
+                    </div>
+                    <div class="comparison-item cons">
+                        <div class="comparison-title">Considerations</div>
+                        <ul class="feature-list">
+                            <li>Requires more vertical space</li>
+                            <li>Customization complexity</li>
+                            <li>Can feel scattered</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Direction 5: Tab Navigation -->
+        <div class="direction" id="direction-5">
+            <div class="direction-header">
+                <h2>Direction 5: Tab-Based Navigation</h2>
+                <p>Clean tabs separating concerns into distinct, focused views</p>
+            </div>
+            <div class="direction-content">
+                <div class="mockup">
+                    <div>
+                        <div style="display: flex; gap: 0; margin-bottom: 16px; border-bottom: 1px solid #e5e7eb;">
+                            <div style="padding: 12px 16px; border-bottom: 3px solid #2563eb; color: #2563eb; font-weight: 500; cursor: pointer;">Operations</div>
+                            <div style="padding: 12px 16px; border-bottom: 3px solid transparent; color: #6b7280; cursor: pointer;">Data Browser</div>
+                            <div style="padding: 12px 16px; border-bottom: 3px solid transparent; color: #6b7280; cursor: pointer;">Metrics</div>
+                            <div style="padding: 12px 16px; border-bottom: 3px solid transparent; color: #6b7280; cursor: pointer;">Logs</div>
+                        </div>
+
+                        <div class="section">
+                            <div class="section-title">Quick Operation</div>
+                            <div class="input-group">
+                                <div class="input-field">
+                                    <label>Key</label>
+                                    <input type="text" placeholder="mykey" value="mykey">
+                                </div>
+                                <div class="input-field">
+                                    <label>Value</label>
+                                    <input type="text" placeholder="hello" value="hello">
+                                </div>
+                            </div>
+                            <div class="button-group">
+                                <button class="action-btn">SET</button>
+                                <button class="action-btn" style="background: #6b7280;">GET</button>
+                                <button class="action-btn" style="background: #ef4444;">DEL</button>
+                            </div>
+                        </div>
+
+                        <div class="section">
+                            <div class="section-title">Recent Operations</div>
+                            <div class="log-entry">
+                                <span class="log-time">14:23:45</span> SET mykey "hello" → <span class="log-success">OK</span> (0.5ms)
+                            </div>
+                            <div class="log-entry">
+                                <span class="log-time">14:23:46</span> GET expired_key → NOT FOUND (0.2ms)
+                            </div>
+                            <div class="log-entry">
+                                <span class="log-time">14:23:47</span> GET mykey → "hello" (0.3ms)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="comparison">
+                    <div class="comparison-item pros">
+                        <div class="comparison-title">✓ Strengths</div>
+                        <ul class="feature-list">
+                            <li>Clear separation of concerns</li>
+                            <li>Focused view for each task</li>
+                            <li>Reduces cognitive load</li>
+                            <li>Familiar navigation pattern</li>
+                        </ul>
+                    </div>
+                    <div class="comparison-item cons">
+                        <div class="comparison-title">Considerations</div>
+                        <ul class="feature-list">
+                            <li>Requires tab switching</li>
+                            <li>Less holistic view</li>
+                            <li>Metrics not always visible</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Direction 6: Full-Width -->
+        <div class="direction" id="direction-6">
+            <div class="direction-header">
+                <h2>Direction 6: Full-Width Layout</h2>
+                <p>Maximum use of available space with full-width sections stacked vertically</p>
+            </div>
+            <div class="direction-content">
+                <div class="mockup" style="display: flex; flex-direction: column; gap: 16px;">
+                    <div class="section">
+                        <div class="section-title">Quick Operation</div>
+                        <div style="display: grid; grid-template-columns: 2fr 2fr 1fr 100px; gap: 12px;">
+                            <input type="text" placeholder="Key" value="mykey" style="padding: 10px; border: 1px solid #d1d5db; border-radius: 6px;">
+                            <input type="text" placeholder="Value" value="hello" style="padding: 10px; border: 1px solid #d1d5db; border-radius: 6px;">
+                            <input type="text" placeholder="TTL (sec)" value="300" style="padding: 10px; border: 1px solid #d1d5db; border-radius: 6px;">
+                            <button class="action-btn">SET</button>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-title">Metrics Dashboard</div>
+                        <div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px;">
+                            <div style="text-align: center;">
+                                <div style="font-size: 11px; color: #6b7280; margin-bottom: 6px;">Memory</div>
+                                <div style="font-size: 22px; font-weight: 600; color: #2563eb;">245MB</div>
+                                <div style="font-size: 11px; color: #6b7280; margin-top: 4px;">49% of 500MB</div>
+                            </div>
+                            <div style="text-align: center;">
+                                <div style="font-size: 11px; color: #6b7280; margin-bottom: 6px;">Ops/Sec</div>
+                                <div style="font-size: 22px; font-weight: 600; color: #10b981;">850</div>
+                                <div style="font-size: 11px; color: #6b7280; margin-top: 4px;">↗ trend</div>
+                            </div>
+                            <div style="text-align: center;">
+                                <div style="font-size: 11px; color: #6b7280; margin-bottom: 6px;">Hit Rate</div>
+                                <div style="font-size: 22px; font-weight: 600; color: #10b981;">87%</div>
+                                <div style="font-size: 11px; color: #6b7280; margin-top: 4px;">↗ trend</div>
+                            </div>
+                            <div style="text-align: center;">
+                                <div style="font-size: 11px; color: #6b7280; margin-bottom: 6px;">Latency</div>
+                                <div style="font-size: 22px; font-weight: 600; color: #2563eb;">0.4ms</div>
+                                <div style="font-size: 11px; color: #6b7280; margin-top: 4px;">avg</div>
+                            </div>
+                            <div style="text-align: center;">
+                                <div style="font-size: 11px; color: #6b7280; margin-bottom: 6px;">Total Keys</div>
+                                <div style="font-size: 22px; font-weight: 600; color: #2563eb;">1043</div>
+                                <div style="font-size: 11px; color: #6b7280; margin-top: 4px;">stored</div>
+                            </div>
+                            <div style="text-align: center;">
+                                <div style="font-size: 11px; color: #6b7280; margin-bottom: 6px;">Stale Keys</div>
+                                <div style="font-size: 22px; font-weight: 600; color: #f59e0b;">12</div>
+                                <div style="font-size: 11px; color: #6b7280; margin-top: 4px;">expired</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-title">Operation Log (Latest 10)</div>
+                        <div style="max-height: 200px; overflow-y: auto; font-family: monospace; font-size: 12px; line-height: 1.6;">
+                            <div><span style="color: #6b7280;">14:23:47</span> SET mykey "hello" → OK (0.5ms)</div>
+                            <div><span style="color: #6b7280;">14:23:46</span> GET expired_key → NOT FOUND (0.2ms)</div>
+                            <div><span style="color: #6b7280;">14:23:45</span> GET mykey → "hello" (0.3ms)</div>
+                            <div><span style="color: #6b7280;">14:23:44</span> SET key2 "world" → OK (0.4ms)</div>
+                            <div><span style="color: #6b7280;">14:23:43</span> DEL oldkey → OK (0.2ms)</div>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <div class="section-title">Cache Keys (Browse)</div>
+                        <div style="font-size: 12px;">
+                            <div style="padding: 8px; background: #f9fafb; border-radius: 4px; margin-bottom: 4px;"><strong>mykey</strong> = "hello" (TTL: 287s)</div>
+                            <div style="padding: 8px; background: #f9fafb; border-radius: 4px; margin-bottom: 4px;"><strong>key2</strong> = "world" (TTL: 356s)</div>
+                            <div style="padding: 8px; background: #f9fafb; border-radius: 4px;"><strong>session:123</strong> = "active" (TTL: ∞)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="comparison">
+                    <div class="comparison-item pros">
+                        <div class="comparison-title">✓ Strengths</div>
+                        <ul class="feature-list">
+                            <li>Uses all available space</li>
+                            <li>All information visible</li>
+                            <li>Scrolling natural on web</li>
+                            <li>Mobile-responsive</li>
+                        </ul>
+                    </div>
+                    <div class="comparison-item cons">
+                        <div class="comparison-title">Considerations</div>
+                        <ul class="feature-list">
+                            <li>Heavy scrolling required</li>
+                            <li>Can feel long on mobile</li>
+                            <li>Less focused experience</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>Select different directions above to explore various design approaches for redis-clone</p>
+        <p style="margin-top: 12px; color: #9ca3af;">🎨 Design Direction Showcase | redis-clone UX Specification</p>
+    </div>
+
+    <script>
+        function showDirection(num) {
+            // Hide all directions
+            document.querySelectorAll('.direction').forEach(d => d.classList.remove('active'));
+            document.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+
+            // Show selected direction
+            document.getElementById(`direction-${num}`).classList.add('active');
+            event.target.classList.add('active');
+
+            // Scroll to direction
+            setTimeout(() => {
+                document.getElementById(`direction-${num}`).scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        }
+    </script>
+</body>
+</html>
+
